@@ -44,29 +44,3 @@ func (k *KafkaService) WriteMessage(message string, topic string) error {
 	}
 	return nil
 }
-
-// func (k *KafkaService) ReadMessages(topic string) ([]kafka.Message, error) {
-// 	reader := kafka.NewReader(kafka.ReaderConfig{
-// 		Brokers:  k.Brokers,
-// 		Topic:    topic,
-// 		GroupID:  "app.login.group.1",
-// 		MinBytes: 10e3, // 10KB
-// 		MaxBytes: 10e6, // 10MB
-// 	})
-
-// 	defer reader.Close()
-
-// 	var messages []kafka.Message
-// 	for {
-// 		msg, err := reader.ReadMessage(k.ctx)
-// 		if err != nil {
-// 			if err.Error() == "EOF" {
-// 				break // No more messages
-// 			}
-// 			return nil, err
-// 		}
-// 		messages = append(messages, msg)
-// 	}
-
-// 	return messages, nil
-// }

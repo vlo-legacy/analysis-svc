@@ -4,9 +4,12 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-type MessageHandlerFunc func(message kafka.Message)
+type KafkaMessageHandlerFunc func(message kafka.Message)
 
 type IKafkaService interface {
 	WriteMessage(message string, topic string) error
-	RegisterConsumer(topic string, groupID string, handler MessageHandlerFunc)
+}
+
+type IKafkaConsumer interface {
+	StartConsuming(topic string, groupID string, handler KafkaMessageHandlerFunc) error
 }

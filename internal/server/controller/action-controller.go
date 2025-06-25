@@ -7,6 +7,7 @@ import (
 	common_constant "server/internal/server/common"
 	common_dto_api "server/internal/server/common/dto/api"
 	common_interface "server/internal/server/common/interface"
+	"time"
 )
 
 type ActionController struct {
@@ -37,27 +38,28 @@ func (c *ActionController) RegisterRoutes(mux *http.ServeMux) {
 
 func (c *ActionController) AddAction(w http.ResponseWriter, r *http.Request) {
 	var launchAppActionDTO common_dto_api.LaunchAppActionDTO
-	headers := GetHeaders([]string{"X-Identity-Id", "X-Device-Id"}, r)
+	headers := GetHeaders([]string{"X-Identity-Id", "X-Device-Id", "X-Session-Id"}, r)
 
 	if err := json.NewDecoder(r.Body).Decode(&launchAppActionDTO); err != nil {
 		SendErrorInvalidBodyRequest(w)
 		return
 	}
 
+	launchAppActionDTO.DeviceId = headers["X-Device-Id"]
+	launchAppActionDTO.IdentityId = headers["X-Identity-Id"]
+	launchAppActionDTO.TimeRequested = time.Now().Format(time.RFC3339)
+	launchAppActionDTO.SessionId = headers["X-Session-Id"]
+
 	if !ValidateStruct(w, launchAppActionDTO) {
 		return
 	}
-
-	launchAppActionDTO.DeviceId = headers["X-Device-Id"]
-	launchAppActionDTO.IdentityId = headers["X-Identity-Id"]
-
 	message, err := json.Marshal(launchAppActionDTO)
 	if err != nil {
 		SendErrorInvalidBodyRequest(w)
 		return
 	}
 
-	err = c.kafkaService.WriteMessage(string(message), common_constant.KAFKA_TOPIC_LAUNCH_APP_ACTION)
+	err = c.kafkaService.WriteMessage(string(message), common_constant.KAFKA_TOPIC_LOGIN_APP_ACTION)
 	if err != nil {
 		fmt.Println("Error writing message to Kafka:", err)
 		SendErrorResponse(w, http.StatusInternalServerError, map[string]string{
