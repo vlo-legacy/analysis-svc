@@ -71,7 +71,7 @@ func (app *ServerApp) RunHTTPServer(ctx context.Context, port string) error {
 	})
 
 	app.RegisterControllers(mux)
-
+	app.logger.Infof("Starting HTTP server on port %s", port)
 	return server.ListenAndServe()
 }
 

@@ -5,7 +5,6 @@ import (
 	"os"
 	common_config "server/internal/server/common/config"
 	common_interface "server/internal/server/common/interface"
-	"server/internal/server/service/kafka"
 	"strings"
 
 	"github.com/joho/godotenv"
@@ -24,12 +23,15 @@ type ServerApp struct {
 func RunServerApp(log *logrus.Logger) (err error) {
 	_ = godotenv.Load(".env")
 
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
 	app := &ServerApp{
 		cfg: &common_config.AppConfig{
 			HTTPPort: "4436",
 		},
 		logger: log,
-		ctx:    context.Background(),
+		ctx:    ctx,
 	}
 
 	app.exePath, err = os.Executable()
@@ -38,9 +40,8 @@ func RunServerApp(log *logrus.Logger) (err error) {
 	}
 
 	app.LoadConfig()
-	app.logrusEntry = logrus.NewEntry(app.logger)
 
-	app.logger.Info("Starting server application...")
+	app.logrusEntry = logrus.NewEntry(app.logger)
 
 	app.InitServiceContainer()
 
@@ -49,10 +50,15 @@ func RunServerApp(log *logrus.Logger) (err error) {
 
 func (app *ServerApp) InitServiceContainer() {
 	app.serviceContainer = app.NewServiceContainer()
+	if app.serviceContainer == nil {
+		app.logger.Fatal("Failed to initialize service container")
+		return
+	}
+	app.logger.Info("Service container initialized successfully")
 }
 
 func (app *ServerApp) StartServer() error {
-	return app.RunHTTPServer(context.Background(), app.cfg.HTTPPort)
+	return app.RunHTTPServer(app.ctx, app.cfg.HTTPPort)
 }
 
 func (app *ServerApp) GetContext() context.Context {
@@ -69,12 +75,6 @@ func (app *ServerApp) GetServiceContainer() common_interface.IServiceContainer {
 
 func (app *ServerApp) GetLogger() *logrus.Logger {
 	return app.logger
-}
-
-func (app *ServerApp) NewServiceContainer() common_interface.IServiceContainer {
-	return &ServiceContainer{
-		KafkaService: kafka.NewKafkaService(app),
-	}
 }
 
 func (app *ServerApp) LoadConfig() {
