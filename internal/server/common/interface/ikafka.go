@@ -7,7 +7,7 @@ import (
 type KafkaMessageHandlerFunc func(message kafka.Message)
 
 type IKafkaService interface {
-	WriteMessage(message string, topic string) error
+	WriteMessage(key string, message string, topic string)
 }
 
 type IKafkaConsumer interface {

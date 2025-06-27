@@ -11,5 +11,5 @@ const (
 	INVALID_REQUEST_BODY_MSG = "Invalid request body"
 
 	//Kafka topics
-	KAFKA_TOPIC_LOGIN_APP_ACTION = "vlo_analysis.app.login.events"
+	KAFKA_TOPIC_LAUNCH_APP_ACTION = "analysis.action.launch-app"
 )

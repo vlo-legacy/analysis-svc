@@ -2,7 +2,6 @@ package controller
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	common_constant "server/internal/server/common"
 	common_dto_api "server/internal/server/common/dto/api"
@@ -59,15 +58,7 @@ func (c *ActionController) AddAction(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = c.kafkaService.WriteMessage(string(message), common_constant.KAFKA_TOPIC_LOGIN_APP_ACTION)
-	if err != nil {
-		fmt.Println("Error writing message to Kafka:", err)
-		SendErrorResponse(w, http.StatusInternalServerError, map[string]string{
-			"message_code": "KAFKA_WRITE_ERROR",
-			"message":      "Failed to write message to Kafka",
-		})
-		return
-	}
+	c.kafkaService.WriteMessage(launchAppActionDTO.SessionId, string(message), common_constant.KAFKA_TOPIC_LAUNCH_APP_ACTION)
 
 	SendSuccessResponse(w, http.StatusOK, nil, nil)
 }
