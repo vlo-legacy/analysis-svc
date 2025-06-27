@@ -14,7 +14,7 @@ type ActionController struct {
 	kafkaService common_interface.IKafkaService
 }
 
-func NewActionsController(app common_interface.IApp) *ActionController {
+func NewActionController(app common_interface.IApp) *ActionController {
 	return &ActionController{
 		app:          app,
 		kafkaService: app.GetServiceContainer().GetKafkaService(),
