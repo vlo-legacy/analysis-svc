@@ -14,7 +14,7 @@ type ActionController struct {
 	kafkaService common_interface.IKafkaService
 }
 
-func NewActionController(app common_interface.IApp) *ActionController {
+func NewActionsController(app common_interface.IApp) *ActionController {
 	return &ActionController{
 		app:          app,
 		kafkaService: app.GetServiceContainer().GetKafkaService(),
@@ -24,7 +24,7 @@ func NewActionController(app common_interface.IApp) *ActionController {
 func (c *ActionController) RegisterRoutes(mux *http.ServeMux) {
 	RegisterRoute(mux, []Route{
 		{
-			Path: "/v1/action",
+			Path: "/v1/actions",
 			HandlerMappings: []HandlerMapping{
 				{
 					Method:  http.MethodPost,
