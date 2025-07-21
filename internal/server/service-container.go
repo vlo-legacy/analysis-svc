@@ -8,8 +8,9 @@ import (
 
 type ServiceContainer struct {
 	app          common_interface.IApp
-	KafkaService common_interface.IKafkaService
-	mu           sync.RWMutex
+	kafkaService common_interface.IKafkaService
+
+	kafkaOnce sync.Once
 }
 
 func (app *ServerApp) NewServiceContainer() common_interface.IServiceContainer {
@@ -19,10 +20,17 @@ func (app *ServerApp) NewServiceContainer() common_interface.IServiceContainer {
 }
 
 func (sc *ServiceContainer) GetKafkaService() common_interface.IKafkaService {
-	sc.mu.Lock()
-	defer sc.mu.Unlock()
-	if sc.KafkaService == nil {
-		sc.KafkaService = kafka.NewKafkaService(sc.app)
+	sc.kafkaOnce.Do(func() {
+		sc.kafkaService = kafka.NewKafkaService(sc.app)
+	})
+	return sc.kafkaService
+}
+
+// Add cleanup method to close all connections
+func (s *ServiceContainer) Cleanup() {
+	// Close Kafka service
+	if s.kafkaService != nil {
+		s.kafkaService.Close()
 	}
-	return sc.KafkaService
+
 }

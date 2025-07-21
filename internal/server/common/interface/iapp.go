@@ -18,4 +18,5 @@ type IApp interface {
 
 type IServiceContainer interface {
 	GetKafkaService() IKafkaService
+	Cleanup()
 }
