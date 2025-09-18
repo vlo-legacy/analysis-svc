@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"server/internal/server/controller"
 	"strings"
+	"time"
 )
 
 func (app *ServerApp) RunHTTPServer(ctx context.Context, port string) error {
@@ -16,8 +17,11 @@ func (app *ServerApp) RunHTTPServer(ctx context.Context, port string) error {
 
 	// Add logging middleware
 	loggedMux := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		app.logger.Infof("%s %s from %s", r.Method, r.URL.Path, r.RemoteAddr)
+		app.logger.Infof("Received %s request for %s from %s", r.Method, r.URL.Path, r.RemoteAddr)
+		start := time.Now()
 		mux.ServeHTTP(w, r)
+		duration := time.Since(start)
+		app.logger.Infof("Handled %s request for %s in %v", r.Method, r.URL.Path, duration)
 	})
 
 	//add prefix to all routes
